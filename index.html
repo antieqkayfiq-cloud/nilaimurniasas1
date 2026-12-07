@@ -18,6 +18,11 @@ table{border-collapse:collapse;width:100%}th,td{padding:6px 10px;border-bottom:1
 td input[type=number]{width:90px;text-align:center}
 .tw.sc{max-height:calc(100dvh - 190px);overflow:auto}
 table.gt{border-collapse:separate;border-spacing:0;table-layout:fixed;min-width:760px}
+.gt.ni{min-width:0;width:100%}.gt.ni th,.gt.ni td{padding:5px 6px}.gt.ni td.nm{white-space:normal;line-height:1.25}.gt.ni input[type=number]{-moz-appearance:textfield}.gt.ni input::-webkit-outer-spin-button,.gt.ni input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+@media screen and (max-width:860px){.bar.sk{position:sticky;top:0;z-index:6;background:var(--bg);padding:8px 0;margin:0 0 6px;border-bottom:1px solid var(--bd)}
+.tw.ni2{max-height:none;overflow:visible}.gt.ni thead th{top:var(--bh,76px);font-size:13px;padding:8px 6px}
+.gt.ni td{padding:4px 6px}.gt.ni td.nm{font-size:14.5px}.gt.ni td input[type=number]{font-size:19px;height:46px;font-weight:600;padding:4px 8px}
+.gt.ni td.c{font-size:14px}main{padding:10px}}
 .gt th,.gt td{padding:5px 10px;border-right:1px solid var(--gb);border-bottom:1px solid var(--gb);vertical-align:middle;text-align:left}
 .gt th:last-child,.gt td:last-child{border-right:0}.gt tbody tr:last-child td{border-bottom:0}
 .gt thead th{position:sticky;top:0;z-index:2;background:var(--hd);color:var(--tx);font-size:12.5px;font-weight:700;text-align:center;border-bottom:2px solid var(--gb)}
@@ -106,12 +111,14 @@ const allowed=()=>MP.filter(m=>me.admin||me.mapel.includes(m[0]));
 function vInput(){const mp=allowed();
  if(!mp.length){v.innerHTML='<p>Anda belum memilih mata pelajaran. Hubungi admin.</p>';return}
  if(!mp.some(m=>m[0]==selM))selM=mp[0][0];
- v.innerHTML=`<div class=bar><label>Kelas<select id=k>${KLS.map(k=>`<option ${k==selK?'selected':''}>${k}</option>`).join('')}</select></label>
+ v.innerHTML=`<div class="bar sk"><label>Kelas<select id=k>${KLS.map(k=>`<option ${k==selK?'selected':''}>${k}</option>`).join('')}</select></label>
  <label>Mata pelajaran<select id=m>${mp.map(m=>`<option value=${m[0]} ${m[0]==selM?'selected':''}>${esc(lbl(m,grade(selK)))}</option>`).join('')}</select></label><span id=pg class=pill></span></div>
- <div class="tw sc"><table class=gt><colgroup><col style="width:56px"><col style="width:110px"><col><col style="width:64px"><col style="width:140px"></colgroup><thead><tr><th>No</th><th>No. Induk</th><th>Nama</th><th>L/P</th><th>Nilai (0–100)</th></tr></thead><tbody>${S.filter(s=>s[0]==selK).map((s,n)=>`<tr><td class=c>${n+1}</td><td class=c>${s[1]}</td><td class=nm title="${esc(s[2])}">${esc(s[2])}</td><td class=c>${s[3]}</td><td><input type=number min=0 max=100 step=any inputmode=decimal data-i=${s[1]}></td></tr>`).join('')}</tbody></table></div>`;fill()}
+ <div class="tw sc ni2"><table class="gt ni"><colgroup><col style="width:48px"><col><col style="width:110px"></colgroup><thead><tr><th>No</th><th>Nama</th><th>Nilai (0–100)</th></tr></thead><tbody>${S.filter(s=>s[0]==selK).map((s,n)=>`<tr><td class=c>${n+1}</td><td class=nm title="${esc(s[2])}">${esc(s[2])}</td><td><input type=number min=0 max=100 step=any inputmode=decimal enterkeyhint=next autocomplete=off data-i=${s[1]}></td></tr>`).join('')}</tbody></table></div>`;fill()}
+function setBh(){const sk=$('.bar.sk');if(sk)document.documentElement.style.setProperty('--bh',sk.offsetHeight+'px')}
+window.addEventListener('resize',setBh);
 function fill(){const ins=[...v.querySelectorAll('input[data-i]')];let c=0;
  ins.forEach(t=>{const x=N[selK]?.[t.dataset.i+'_'+selM];if(x!=null&&x!=='')c++;if(document.activeElement!==t){t.value=x??'';t.className=''}});
- const p=$('#pg');if(p)p.textContent=c+' / '+ins.length+' terisi'}
+ const p=$('#pg');if(p)p.textContent=c+' / '+ins.length+' terisi';setBh()}
 async function save(k,i,m,x,t){const f=i+'_'+m;(N[k]??={})[f]=x;const r=db.doc('nilai/'+k);
  try{try{await r.update({[f]:x})}catch(e){await r.set({[f]:x})}t.className='ok'}catch(e){t.className='bad'}fill()}
 
@@ -383,8 +390,9 @@ app.addEventListener('change',e=>{const t=e.target;
  else if(t.id=='rk'){selK=t.value;sw();rr()}else if(t.id=='rsw')rr();
  else if(t.id=='tg'){tgl=t.value;rr()}
  else if(t.id=='wn'||t.id=='wp'){const o={n:$('#wn').value,p:$('#wp').value};W[selK]=o;db.doc('wali/'+selK).set(o).catch(()=>{});rr()}});
-app.addEventListener('keydown',e=>{if(e.key=='Enter'){if(e.target.id=='lp')doGo();else if(e.target.dataset.i){const a=[...v.querySelectorAll('input[data-i]')];a[a.indexOf(e.target)+1]?.focus()}}});
+app.addEventListener('keydown',e=>{if(e.key=='Enter'){if(e.target.id=='lp')doGo();else if(e.target.dataset.i){e.preventDefault();const a=[...v.querySelectorAll('input[data-i]')],n=a[a.indexOf(e.target)+1];n?n.focus():e.target.blur()}}});
 
+app.addEventListener('focusin',e=>{const t=e.target;if(t.dataset&&t.dataset.i){try{t.select()}catch(x){}setTimeout(()=>{try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}},250)}});
 /* ---------- Firebase ---------- */
 let useFS=false;
 function fsDB(){const c=window.FIREBASE_CONFIG;
