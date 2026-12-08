@@ -47,6 +47,72 @@ table.pt{min-width:1150px}.pt th,.pt td{padding:4px 6px;font-size:12px}.pt td.nm
 @page{size:330mm 215mm;margin:10mm}
 @media print{html,body{margin:0;padding:0}.sheet{gap:10mm!important;break-inside:avoid}.sheet:last-child{break-after:auto}.rp{padding:0;font-size:10pt;line-height:1.25}.rp h4{font-size:12pt;margin-bottom:6px}.rp td,.rp th{font-size:10pt;padding:3px 4px;white-space:nowrap}.rp td.wr,.rp th{white-space:normal}.kt{font-size:8.5pt}.ks{height:15mm}.sg{gap:4mm}.sg div{min-height:34mm}}
 @media print{.tw.sc{max-height:none;overflow:visible}table.pt{min-width:0}.pt th,.pt td{font-size:9px;padding:2px 3px}.pt thead th{position:static}body{background:#fff}.nop{display:none!important}main{padding:0;max-width:none}.sheet{break-after:page;margin:0;gap:6mm}.rp{border:0}}
+
+/* ===== TEMA BARU: berwarna, segar, mudah dibaca ===== */
+:root{--bg:#eef2fb;--sf:#ffffff;--tx:#1c2540;--mu:#5f6b8a;--bd:#d6ddf0;--ac:#4f46e5;--ac2:#7c3aed;--ac3:#06b6d4;--ok:#059669;--er:#dc2626;--gb:#b8c2e0;--hd:#e0e7ff;--zb:#f5f7ff;--hv:#e0f2fe;--sh:0 4px 18px rgba(79,70,229,.10);--sh2:0 8px 28px rgba(79,70,229,.18)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1226;--sf:#181c36;--tx:#e8ebff;--mu:#9aa3c7;--bd:#2c3360;--ac:#8b93ff;--ac2:#a78bfa;--ac3:#22d3ee;--ok:#34d399;--er:#ff8a8a;--gb:#3a4378;--hd:#252c5a;--zb:#1c2140;--hv:#26325e;--sh:0 4px 18px rgba(0,0,0,.35);--sh2:0 8px 28px rgba(0,0,0,.5)}}
+:root[data-theme="dark"]{--bg:#0f1226;--sf:#181c36;--tx:#e8ebff;--mu:#9aa3c7;--bd:#2c3360;--ac:#8b93ff;--ac2:#a78bfa;--ac3:#22d3ee;--ok:#34d399;--er:#ff8a8a;--gb:#3a4378;--hd:#252c5a;--zb:#1c2140;--hv:#26325e;--sh:0 4px 18px rgba(0,0,0,.35);--sh2:0 8px 28px rgba(0,0,0,.5)}
+body{background:radial-gradient(900px 420px at 0% -10%,rgba(124,58,237,.14),transparent 60%),radial-gradient(800px 400px at 100% 0%,rgba(6,182,212,.14),transparent 60%),var(--bg);background-attachment:fixed;font-size:15.5px}
+/* header */
+header{background:linear-gradient(115deg,#4f46e5 0%,#7c3aed 55%,#0891b2 100%);color:#fff;border-bottom:0;box-shadow:0 4px 18px rgba(79,70,229,.35);padding:12px 16px}
+header b{font-size:17px;letter-spacing:.2px}
+header span{color:rgba(255,255,255,.88);font-size:13.5px}
+header nav button{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);color:#fff;font-weight:600;padding:7px 13px;transition:.15s}
+header nav button:hover{background:rgba(255,255,255,.28)}
+header nav button.on{background:#fff;color:#4338ca;border-color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+header nav button#out{background:rgba(220,38,38,.85);border-color:transparent}
+/* kontrol */
+button,select,input{border-radius:10px;border:1.5px solid var(--bd);transition:border-color .15s,box-shadow .15s,background .15s}
+select:focus,input:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px rgba(79,70,229,.20)}
+button:hover{border-color:var(--ac);background:var(--hd)}
+button.pri{background:linear-gradient(120deg,var(--ac),var(--ac2));border-color:transparent;color:#fff;font-weight:700;box-shadow:0 4px 12px rgba(79,70,229,.35)}
+button.pri:hover{filter:brightness(1.08);background:linear-gradient(120deg,var(--ac),var(--ac2))}
+button:disabled{opacity:.55;cursor:not-allowed}
+main{padding:16px}
+.bar label{font-weight:700;color:var(--ac);text-transform:uppercase;letter-spacing:.4px;font-size:11px}
+.bar select,.bar input{font-size:15px;font-weight:500;min-width:120px}
+.pill{background:rgba(5,150,105,.13);color:var(--ok);border:1px solid rgba(5,150,105,.35);padding:5px 14px;border-radius:999px;font-size:13.5px}
+/* tabel */
+.tw{border:1px solid var(--bd);border-radius:14px;box-shadow:var(--sh);background:var(--sf)}
+.gt thead th{background:linear-gradient(180deg,var(--hd),var(--sf));color:var(--ac);border-bottom:3px solid var(--ac);text-transform:uppercase;letter-spacing:.3px;font-size:12px}
+.gt th,.gt td{border-right:1px solid var(--bd);border-bottom:1px solid var(--bd)}
+.gt tbody tr:nth-child(even) td{background:var(--zb)}
+.gt tbody tr:hover td{background:var(--hv)}
+.gt td.c:first-child{color:var(--ac);font-weight:700}
+.gt td.nm{font-weight:500}
+.gt td input[type=number]{border:1.5px solid var(--bd);font-weight:700;color:var(--ac);background:var(--sf)}
+.gt td input[type=number]:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px rgba(79,70,229,.25)}
+input.ok{border-color:var(--ok)!important;background:rgba(5,150,105,.10)!important;color:var(--ok)!important}
+input.bad{border-color:var(--er)!important;background:rgba(220,38,38,.12)!important;color:var(--er)!important}
+/* kartu login & akun */
+.card{border:0;border-radius:20px;box-shadow:var(--sh2);position:relative;overflow:hidden;padding:26px 24px 22px;border-top:6px solid transparent;border-image:linear-gradient(90deg,#4f46e5,#7c3aed,#06b6d4) 1}
+.card h2{font-size:23px;background:linear-gradient(110deg,var(--ac),var(--ac2),var(--ac3));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.card h3{color:var(--ac)}
+.card input{padding:10px 12px;font-size:15.5px}
+.card .m b{color:var(--ac)}
+.mp label{padding:6px 10px;border-radius:10px;border:1.5px solid var(--bd);background:var(--zb);cursor:pointer}
+.mp label:hover{border-color:var(--ac);background:var(--hd)}
+.mp input{accent-color:var(--ac)}
+/* panduan & upload */
+.step{border:1px solid var(--bd);border-left:6px solid var(--ac3);border-radius:12px;box-shadow:var(--sh);padding:12px 16px}
+.step b{color:var(--ac)}
+.upz{border:2.5px dashed var(--ac);border-radius:16px;background:linear-gradient(135deg,rgba(79,70,229,.06),rgba(6,182,212,.08));transition:.15s}
+.upz.dr{background:rgba(6,182,212,.18);border-color:var(--ac3);transform:scale(1.01)}
+.warn,.er{font-weight:600}
+.hint{background:var(--sf);border:1px dashed var(--bd);border-radius:10px;padding:8px 12px}
+/* paralel */
+.ptt h3{font-size:19px;background:linear-gradient(110deg,var(--ac),var(--ac2),var(--ac3));-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.pt tr.avg td{background:linear-gradient(90deg,var(--hd),var(--hv))!important;color:var(--ac);border-top:2px solid var(--ac)}
+.pt td.c:first-child{font-weight:800}
+h4{color:var(--ac)}
+@media screen and (max-width:860px){
+ header{padding:10px 12px}header nav{width:100%}header nav button{flex:1 1 auto;padding:9px 8px;font-size:14px}
+ .bar.sk{box-shadow:0 6px 12px -8px rgba(79,70,229,.45)}
+ .bar select{min-width:0;flex:1}
+ .gt.ni td input[type=number]{border-width:2px}
+}
+/* lembar cetak tetap hitam-putih, tidak diubah */
+@media print{body{background:#fff!important}.gt thead th{background:#e6e6e6!important}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js" onerror="window.noXLSX=1"></script>
 <script>if(!window.XLSX){var xs=document.createElement("script");xs.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";document.head.appendChild(xs)}</script>
