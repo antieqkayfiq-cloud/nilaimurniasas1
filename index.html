@@ -184,7 +184,7 @@ function vInput(){const kl=KLS.filter(k=>allowed(k).length);if(kl.length&&!kl.in
  if(!mp.length){v.innerHTML='<p>Anda belum memilih mata pelajaran. Hubungi admin.</p>';return}
  if(!mp.some(m=>m[0]==selM))selM=mp[0][0];
  v.innerHTML=`<div class="bar sk"><label>Kelas<select id=k>${kl.map(k=>`<option ${k==selK?'selected':''}>${k}</option>`).join('')}</select></label>
- <label>Mata pelajaran<select id=m>${mp.map(m=>`<option value=${m[0]} ${m[0]==selM?'selected':''}>${esc(lbl(m,selK))}</option>`).join('')}</select></label><span id=pg class=pill></span></div>
+ <label>Mata pelajaran<select id=m>${mp.map(m=>`<option value=${m[0]} ${m[0]==selM?'selected':''}>${esc(lbl(m,selK))}</option>`).join('')}</select></label><button id=dnl title="Unduh nilai kelas ini">⬇ Unduh Nilai</button><button id=dna title="Unduh nilai semua kelas (mapel ini)">⬇ Semua Kelas</button><span id=pg class=pill></span></div><p id=dnm class=er></p>
  <div class="tw sc ni2"><table class="gt ni"><colgroup><col style="width:48px"><col><col style="width:110px"></colgroup><thead><tr><th>No</th><th>Nama</th><th>Nilai (0–100)</th></tr></thead><tbody>${S.filter(s=>s[0]==selK).map((s,n)=>`<tr><td class=c>${n+1}</td><td class=nm title="${esc(s[2])}">${esc(s[2])}</td><td><input type=number min=0 max=100 step=any inputmode=decimal enterkeyhint=next autocomplete=off data-i=${s[1]}></td></tr>`).join('')}</tbody></table></div>`;fill()}
 function setBh(){const sk=$('.bar.sk');if(sk)document.documentElement.style.setProperty('--bh',sk.offsetHeight+'px')}
 window.addEventListener('resize',setBh);
@@ -198,9 +198,9 @@ async function save(k,i,m,x,t){const f=i+'_'+m;(N[k]??={})[f]=x;const r=db.doc('
 let UP=null;
 const hasX=()=>!!window.XLSX;
 const mname=(m,k)=>lbl(m,k);
-function tplRows(k,m){const mp=MP.find(x=>x[0]==m);
- return [['TEMPLATE NILAI MURNI ASAS I – SMP Negeri 1 Majenang'],['Kode Mapel',m,mname(mp,k)],['Kelas',k],['No','No. Induk','Nama','L/P','Nilai'],
-  ...S.filter(x=>x[0]==k).map((x,n)=>[n+1,x[1],x[2],x[3],''])]}
+function tplRows(k,m,fl){const mp=MP.find(x=>x[0]==m);
+ return [[(fl?'DATA NILAI MURNI ASAS I':'TEMPLATE NILAI MURNI ASAS I')+' – SMP Negeri 1 Majenang'],['Kode Mapel',m,mname(mp,k)],['Kelas',k],['No','No. Induk','Nama','L/P','Nilai'],
+  ...S.filter(x=>x[0]==k).map((x,n)=>{const y=fl?N[k]?.[x[1]+'_'+m]:'';return[n+1,x[1],x[2],x[3],y==null?'':y]})]}
 function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 const BD={style:'thin',color:{rgb:'000000'}},BA={top:BD,bottom:BD,left:BD,right:BD};
 function styleTpl(ws,n){
@@ -214,13 +214,16 @@ function styleTpl(ws,n){
  ws['!merges']=[{s:{r:0,c:0},e:{r:0,c:4}}];
  ws['!cols']=[{wch:6},{wch:14},{wch:42},{wch:7},{wch:12}];
  ws['!rows']=[{hpt:26},{hpt:18},{hpt:18},{hpt:24},...Array.from({length:n},()=>({hpt:18}))]}
-function dlTpl(){const kk=$('#uk').value,c=$('#um').value,m=SENI[c]?'seni':c,ks=kk=='*'?klsFor(c):[kk];
- const nm=mnm(c).replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'');
+function expX(kk,c,fl){if(!punya(c))return 0;const m=SENI[c]?'seni':c,ks=kk=='*'?klsFor(c):[kk];
+ const nm=mnm(c).replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,''),pre=fl?'Nilai':'Template_Nilai';
  if(hasX()){const wb=XLSX.utils.book_new();
-  ks.forEach(k=>{const ws=XLSX.utils.aoa_to_sheet(tplRows(k,m));styleTpl(ws,S.filter(x=>x[0]==k).length);XLSX.utils.book_append_sheet(wb,ws,k)});
-  XLSX.writeFile(wb,`Template_Nilai_${nm}_${kk=='*'?'Semua_Kelas':kk}.xlsx`)}
+  ks.forEach(k=>{const ws=XLSX.utils.aoa_to_sheet(tplRows(k,m,fl));styleTpl(ws,S.filter(x=>x[0]==k).length);XLSX.utils.book_append_sheet(wb,ws,k)});
+  XLSX.writeFile(wb,`${pre}_${nm}_${kk=='*'?'Semua_Kelas':kk}.xlsx`)}
  else{const k=ks[0],q=x=>/[;"\n]/.test(x)?'"'+String(x).replace(/"/g,'""')+'"':x;
-  dl(new Blob(['﻿'+tplRows(k,m).map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv'}),`Template_Nilai_${nm}_${k}.csv`)}}
+  dl(new Blob(['\ufeff'+tplRows(k,m,fl).map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv'}),`${pre}_${nm}_${k}.csv`)}
+ return ks.reduce((a,k)=>a+S.filter(x=>x[0]==k&&N[k]?.[x[1]+'_'+m]!=null&&N[k][x[1]+'_'+m]!=='').length,0)}
+function dlTpl(){expX($('#uk').value,$('#um').value,0)}
+function dlNilai(kk,c,el){const n=expX(kk,c,1);if(el)msg(el,n?`Mengunduh ${n} nilai tersimpan.`:'Belum ada nilai tersimpan untuk pilihan ini (file kosong tetap diunduh).',!!n)}
 function parseCSV(t){t=t.replace(/^﻿/,'');const l1=t.split(/\r?\n/).slice(0,6).join('\n'),d=(l1.match(/;/g)||[]).length>=(l1.match(/,/g)||[]).length?';':',';
  const rows=[];let row=[],c='',q=false;
  for(let i=0;i<t.length;i++){const ch=t[i];
@@ -278,7 +281,7 @@ function vUp(){const mp=pilihan();
  v.innerHTML=`<div class=step><b>Cara upload nilai murni</b><ol><li>Pilih kelas dan mata pelajaran, lalu klik <b>Unduh Template</b> (daftar siswa sudah terisi).</li><li>Isi kolom <b>Nilai</b> (0–100, boleh desimal) di Excel. Jangan ubah kolom No. Induk, kode mapel, dan kelas.</li><li>Unggah file di bawah, periksa pratinjau, lalu klik <b>Simpan ke database</b>.</li></ol><p class=m style="margin-top:6px">Pilih "Semua kelas" untuk satu file berisi satu sheet per kelas. Format: .xlsx / .xls / .csv.</p></div>
  <div class=bar><label>Kelas<select id=uk>${optK(um)}</select></label>
  <label>Mata pelajaran<select id=um>${mp.map(m=>`<option value=${m[0]} ${m[0]==um?'selected':''}>${esc(m[1])}</option>`).join('')}</select></label>
- <button id=utp>⬇ Unduh Template</button></div>
+ <button id=utp>⬇ Unduh Template</button><button id=udn>⬇ Unduh Nilai Tersimpan</button></div><p id=udm class=er></p>
  <div class=upz id=udz><p style="margin:0 0 8px">Tarik file ke sini atau pilih file</p><input type=file id=uf accept=".xlsx,.xls,.csv,.txt"></div><div id=upv></div>`;
  const z=$('#udz');['dragover','dragenter'].forEach(t=>z.addEventListener(t,e=>{e.preventDefault();z.classList.add('dr')}));
  ['dragleave','drop'].forEach(t=>z.addEventListener(t,e=>{e.preventDefault();z.classList.remove('dr')}));
@@ -493,6 +496,8 @@ const refresh=()=>{if(!me)return;if(tab=='input')fill();else if(tab=='laporan')r
 app.addEventListener('click',e=>{const t=e.target;
  if(t.id=='go')doGo();
  else if(t.id=='out'){LS.set('gl',null);vLogin()}
+ else if(t.id=='dnl'||t.id=='dna'){const c=selM=='seni'?seniOf(selK):selM;dlNilai(t.id=='dna'?'*':selK,c,$('#dnm'))}
+ else if(t.id=='udn')dlNilai($('#uk').value,$('#um').value,$('#udm'))
  else if(t.dataset.t){tab=t.dataset.t;shell()}
 });
 app.addEventListener('change',e=>{const t=e.target;
