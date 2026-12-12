@@ -45,8 +45,13 @@ table.gt{border-collapse:separate;border-spacing:0;table-layout:fixed;min-width:
 .upz{border:2px dashed var(--bd);border-radius:12px;padding:18px;text-align:center;background:var(--sf);margin-bottom:12px}.upz.dr{border-color:var(--ac)}.sm td,.sm th{font-size:13px}.warn{color:var(--er)}.step{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:13px}.step ol{margin:4px 0 0;padding-left:20px}
 table.pt{min-width:1150px}.pt th,.pt td{padding:4px 6px;font-size:12px}.pt td.nm{max-width:260px}.ptt{text-align:center;margin:14px 0 8px}.ptt h3{margin:0;font-size:16px}.ptt p{margin:2px 0 0;color:var(--mu);font-size:12px}.pt tr.avg td{font-weight:700;background:var(--hd)!important}
 @page{size:330mm 215mm;margin:10mm}
+.rkg{margin-bottom:18px}.gt.rkt{min-width:1000px}.gt.rkt th,.gt.rkt td{padding:6px 4px;font-size:12.5px;text-align:center}.gt.rkt thead th{position:static}
+.gt.rkt td.h,.lg .h{background:#bbf7d0!important;color:#14532d!important}.gt.rkt td.q,.lg .q{background:#fef08a!important;color:#713f12!important}.gt.rkt td.p,.lg .p{background:#fbcfe8!important;color:#831843!important}
+.gt.rkt td.h,.gt.rkt td.q,.gt.rkt td.p,.lg span{font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact}.gt.rkt small{display:block;font-weight:500;font-size:10.5px}
+.lg{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;font-size:13px}.lg span{padding:3px 12px;border-radius:6px;border:1px solid #0003}
 @media print{html,body{margin:0;padding:0}.sheet{gap:10mm!important;break-inside:avoid}.sheet:last-child{break-after:auto}.rp{padding:0;font-size:10pt;line-height:1.25}.rp h4{font-size:12pt;margin-bottom:6px}.rp td,.rp th{font-size:10pt;padding:3px 4px;white-space:nowrap}.rp td.wr,.rp th{white-space:normal}.kt{font-size:8.5pt}.ks{height:15mm}.sg{gap:4mm}.sg div{min-height:34mm}}
 @media print{.tw.sc{max-height:none;overflow:visible}table.pt{min-width:0}.pt th,.pt td{font-size:9px;padding:2px 3px}.pt thead th{position:static}body{background:#fff}.nop{display:none!important}main{padding:0;max-width:none}.sheet{break-after:page;margin:0;gap:6mm}.rp{border:0}}
+@media print{.rkg{margin:0;break-after:page}.rkg:last-child{break-after:auto}.gt.rkt{min-width:0}.gt.rkt th,.gt.rkt td{font-size:10px;padding:4px 2px}.rkg .tw{overflow:visible;box-shadow:none}.lg{font-size:10px;margin-bottom:6px}}
 @media screen{
 html{background:var(--bg)}body{font-size:16px;line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100vh;min-height:100dvh}input[type=checkbox]{accent-color:var(--ac);width:18px;height:18px}
 body:has(#go){background:var(--lg) fixed}
@@ -170,10 +175,10 @@ async function doGo(){const k=norm($('#ln').value),p=$('#lp').value,NF='Kode aks
  }catch(e){err('Gagal terhubung. Coba lagi.')}}
 
 /* ---------- kerangka ---------- */
-function shell(){const T=me.first?[['akun','Akun']]:[['input','Input Nilai'],['upload','Upload'],['laporan','Laporan'],...(me.admin?[['paralel','Paralel']]:[]),...(me.admin?[['guru','Guru']]:[['akun','Akun']])];
+function shell(){const T=me.first?[['akun','Akun']]:[['input','Input Nilai'],['upload','Upload'],['rekap','Rekap Input'],['laporan','Laporan'],...(me.admin?[['paralel','Paralel']]:[]),...(me.admin?[['guru','Guru']]:[['akun','Akun']])];
  if(!T.some(x=>x[0]==tab))tab=T[0][0];
  app.innerHTML=`<header class=nop><b>📝 Nilai Murni ASAS I</b><span>${esc(me.nama)}${me.admin?' (Admin)':''}</span><nav>${T.map(([x,l])=>`<button data-t=${x} class="${x==tab?'on':''}">${l}</button>`).join('')}<button id=out>Keluar</button></nav></header><main id=v></main>`;
- v=$('#v');({input:vInput,upload:vUp,laporan:vRep,paralel:vPar,guru:vGuru,akun:vAkun})[tab]()}
+ v=$('#v');pageCss();({input:vInput,upload:vUp,rekap:vRek,laporan:vRep,paralel:vPar,guru:vGuru,akun:vAkun})[tab]()}
 const punya=c=>me.admin||me.mapel.includes(c)||(!!SENI[c]&&me.mapel.includes('seni'));
 const allowed=k=>MP.filter(m=>punya(m[0]=='seni'?seniOf(k):m[0]));
 const pilihan=()=>PIL.filter(m=>punya(m[0]));
@@ -325,6 +330,49 @@ function vRep(){v.innerHTML=`<div class="bar nop"><label>Kelas<select id=rk>${KL
 function sw(){$('#rsw').innerHTML='<option value="">Semua siswa</option>'+S.filter(s=>s[0]==selK).map(s=>`<option value=${s[1]}>${esc(s[2])}</option>`).join('');const w=wali(selK);$('#wn').value=w.n;$('#wp').value=w.p}
 function rr(){if(!$('#rb'))return;calc();const q=$('#rsw').value,L=S.filter(s=>s[0]==selK&&(!q||s[1]==q));let h='';
  for(let a=0;a<L.length;a+=2)h+=`<section class=sheet>${L.slice(a,a+2).map(rep).join('')}</section>`;$('#rb').innerHTML=h}
+
+/* Margin halaman 0 membuat browser tidak mencetak header/footer (tanggal, judul, alamat link, nomor halaman).
+   Jarak tepi kertas diganti padding pada tiap lembar. Laporan Paralel tetap memakai margin biasa. */
+const PGS=document.head.appendChild(document.createElement('style'));
+function pageCss(){PGS.textContent=tab=='laporan'||tab=='rekap'?'@page{size:330mm 215mm;margin:0}@media print{.sheet,.rkg{padding:10mm}}':''}
+
+/* ---------- rekap input nilai per jenjang ---------- */
+let QG='*';
+const stat=(a,b)=>a>=b&&b?'h':a?'q':'p';
+const STX={h:'Lengkap',q:'Kurang',p:'Kosong'},SCL={h:'FFBBF7D0',q:'FFFEF08A',p:'FFFBCFE8'};
+const pct=(a,b)=>b?(a==b?100:Math.floor(a/b*100)):0;
+const isi=(k,i,m)=>{const x=N[k]?.[i+'_'+m];return x!=null&&x!==''};
+function rekData(g){const ks=KLS.filter(k=>grade(k)==g),rows=ks.map(k=>{const st=S.filter(s=>s[0]==k),c=MP.map(m=>st.filter(s=>isi(k,s[1],m[0])).length);
+   return{k,n:st.length,c,f:c.reduce((a,b)=>a+b,0),t:st.length*MP.length}});
+ const n=rows.reduce((a,r)=>a+r.n,0),c=MP.map((m,j)=>rows.reduce((a,r)=>a+r.c[j],0)),f=c.reduce((a,b)=>a+b,0),sum={h:0,q:0,p:0};
+ rows.forEach(r=>r.c.forEach(x=>sum[stat(x,r.n)]++));
+ return{g,rows,n,c,f,t:n*MP.length,sum}}
+const qGr=()=>QG=='*'?[7,8,9]:[+QG];
+const qSeni=(m,k)=>m[0]=='seni'&&grade(k)==9?`<small>${esc(SENI[seniOf(k)])}</small>`:'';
+function qTab(g){const D=rekData(g);
+ const cell=(a,b,extra='')=>`<td class=${stat(a,b)} title="${STX[stat(a,b)]}">${a}/${b}${extra}</td>`;
+ return `<section class=rkg><div class=ptt><h3>REKAP INPUT NILAI ASAS I – JENJANG KELAS ${g}</h3><p>SMP Negeri 1 Majenang · Tahun Ajaran 2026/2027 · terisi ${D.f} dari ${D.t} nilai (${pct(D.f,D.t)}%) · mapel per kelas: ${D.sum.h} lengkap, ${D.sum.q} kurang, ${D.sum.p} kosong</p></div>
+ <div class=lg><span class=h>Hijau = lengkap</span><span class=q>Kuning = kurang</span><span class=p>Merah muda = kosong</span></div>
+ <div class=tw><table class="gt rkt"><colgroup><col style="width:88px"><col style="width:52px">${MP.map(()=>'<col>').join('')}<col style="width:92px"></colgroup><thead><tr><th>Kelas</th><th>Siswa</th>${MP.map(m=>`<th>${esc(shn(m,g))}</th>`).join('')}<th>Total</th></tr></thead><tbody>
+ ${D.rows.map(r=>`<tr><td><b>${r.k}</b></td><td>${r.n}</td>${MP.map((m,j)=>cell(r.c[j],r.n,qSeni(m,r.k))).join('')}${cell(r.f,r.t,`<small>${pct(r.f,r.t)}%</small>`)}</tr>`).join('')}
+ <tr><td><b>Jenjang ${g}</b></td><td><b>${D.n}</b></td>${D.c.map(x=>cell(x,D.n)).join('')}${cell(D.f,D.t,`<small>${pct(D.f,D.t)}%</small>`)}</tr></tbody></table></div></section>`}
+function qr(){const b=$('#qb');if(b)b.innerHTML=qGr().map(qTab).join('')}
+function vRek(){v.innerHTML=`<div class="bar nop"><label>Jenjang<select id=qg><option value="*">Semua jenjang</option>${[7,8,9].map(g=>`<option value=${g} ${QG==g?'selected':''}>Kelas ${g}</option>`).join('')}</select></label>${me.admin?'<button id=qxl>⬇ Unduh Excel</button><button id=qpr>🖨 Cetak / PDF</button>':''}</div>
+ <p class="hint nop">Angka pada kotak = jumlah siswa yang sudah diberi nilai / jumlah siswa. Data berubah otomatis saat guru menginput nilai.</p><p id=rxm class='er nop'></p><div id=qb></div>`;qr()}
+async function qXls(){const m=$('#rxm');m.textContent='Menyiapkan file Excel…';
+ try{await loadEx();const wb=new ExcelJS.Workbook(),th={style:'thin',color:{argb:'FF000000'}},BX={top:th,left:th,bottom:th,right:th},nc=MP.length+3;
+  qGr().forEach(g=>{const D=rekData(g),ws=wb.addWorksheet('Kelas '+g,{pageSetup:{paperSize:5,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:1,margins:{left:.3937,right:.3937,top:.3937,bottom:.3937,header:0,footer:0}}});
+   ws.columns=[14,8,...MP.map(()=>13),12].map(width=>({width}));
+   const style=(c,o={})=>{c.border=BX;c.alignment={horizontal:'center',vertical:'middle',wrapText:true};c.font={name:'Arial',size:10,bold:!!o.b};if(o.f)c.fill={type:'pattern',pattern:'solid',fgColor:{argb:o.f}}};
+   [['REKAP INPUT NILAI ASAS I – JENJANG KELAS '+g,14],['SMP Negeri 1 Majenang · Tahun Ajaran 2026/2027 · Hijau = lengkap, Kuning = kurang, Merah muda = kosong',10]].forEach(([t,sz],x)=>{ws.mergeCells(x+1,1,x+1,nc);const c=ws.getCell(x+1,1);c.value=t;c.font={name:'Arial',size:sz,bold:!x};c.alignment={horizontal:'center'}});
+   const line=(vals,fills,b)=>{const r=ws.addRow(vals);r.height=30;vals.forEach((_,x)=>style(r.getCell(x+1),{b,f:fills[x]}))};
+   line(['Kelas','Siswa',...MP.map(x=>shn(x,g)),'Total'],Array(nc).fill('FFD3E3FB'),1);
+   const data=(label,n,c,f,t,b)=>line([label,n,...c.map(x=>x+'/'+n),f+'/'+t+' ('+pct(f,t)+'%)'],[null,null,...c.map(x=>SCL[stat(x,n)]),SCL[stat(f,t)]],b);
+   D.rows.forEach(r=>data(r.k,r.n,r.c,r.f,r.t));data('Jenjang '+g,D.n,D.c,D.f,D.t,1)});
+  dl(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),`Rekap_Input_Nilai_${QG=='*'?'Semua_Jenjang':'Kelas_'+QG}.xlsx`);m.textContent=''}
+ catch(e){console.error(e);m.textContent='Excel gagal dibuat (butuh internet untuk memuat pustaka Excel). Coba lagi.'}}
+app.addEventListener('change',e=>{if(e.target.id=='qg'){QG=e.target.value;qr()}});
+app.addEventListener('click',e=>{if(!me||!me.admin)return;if(e.target.id=='qxl')qXls();else if(e.target.id=='qpr')doPrint('Rekap Input Nilai ASAS I')});
 
 /* ---------- laporan paralel (admin) ---------- */
 let PT=7,PS='rank';
@@ -490,7 +538,7 @@ app.addEventListener('click',e=>{const t=e.target;if(!me||!me.admin)return;
 app.addEventListener('click',async e=>{const t=e.target;if(t.id=='cp')chPw();else if(t.id=='ups')doUp();else if(t.id=='sm')svMapel();
  else if(t.dataset.rs){if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Yakin reset?';return}
   try{await db.doc('guru/'+t.dataset.rs).update({h:await sha(t.dataset.rs+':'+DEF),first:true});t.textContent='Sudah direset'}catch(x){t.textContent='Gagal'}}});
-const refresh=()=>{if(!me)return;if(tab=='input')fill();else if(tab=='laporan')rr();else if(tab=='paralel')pr()};
+const refresh=()=>{if(!me)return;if(tab=='input')fill();else if(tab=='laporan')rr();else if(tab=='rekap')qr();else if(tab=='paralel')pr()};
 
 /* ---------- event ---------- */
 app.addEventListener('click',e=>{const t=e.target;
