@@ -115,6 +115,14 @@ h4{color:var(--ac)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .bdg.w{color:#fbbf24}}
 @media(max-width:860px){header{padding:10px 12px}header b{font-size:17px}.gt.ni td input[type=number]{font-size:20px}}
 }
+
+.gt.rkt.wk td.nm{text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gt.rkt.wk td.rkc{font-weight:800;font-size:15px}
+.gt.rkt.wk tr.t1 td{background:#fef3c7!important;color:#78350f!important}
+.gt.rkt.wk tr.t2 td{background:#e5e7eb!important;color:#1f2937!important}
+.gt.rkt.wk tr.t3 td{background:#fde4cf!important;color:#7c2d12!important}
+.gt.rkt.wk tr.t1 td,.gt.rkt.wk tr.t2 td,.gt.rkt.wk tr.t3 td{font-weight:700}
+.wkh{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 10px;color:var(--mu);font-size:13px}.wkh b{color:var(--tx)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js" onerror="window.noXLSX=1"></script>
 <script>if(!window.XLSX){var xs=document.createElement("script");xs.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";document.head.appendChild(xs)}</script>
@@ -176,10 +184,10 @@ async function doGo(){const k=norm($('#ln').value),p=$('#lp').value,NF='Kode aks
  }catch(e){err('Gagal terhubung. Coba lagi.')}}
 
 /* ---------- kerangka ---------- */
-function shell(){const T=me.first?[['akun','Akun']]:[['input','Input Nilai'],['upload','Upload'],['rekap','Rekap Input'],['laporan','Laporan'],...(me.admin?[['paralel','Paralel']]:[]),...(me.admin?[['guru','Guru']]:[['akun','Akun']])];
+function shell(){const T=me.first?[['akun','Akun']]:[['input','Input Nilai'],['upload','Upload'],['rekap','Rekap Input'],...(me.admin?[['laporan','Laporan']]:[]),...(myKelas().length?[['wali','Wali Kelas']]:[]),...(me.admin?[['paralel','Paralel']]:[]),...(me.admin?[['guru','Guru']]:[['akun','Akun']])];
  if(!T.some(x=>x[0]==tab))tab=T[0][0];
  app.innerHTML=`<header class=nop><b>📝 Nilai Murni ASAS I</b><span>${esc(me.nama)}${me.admin?' (Admin)':''}</span><nav>${T.map(([x,l])=>`<button data-t=${x} class="${x==tab?'on':''}">${l}</button>`).join('')}<button id=out>Keluar</button></nav></header><main id=v></main>`;
- v=$('#v');pageCss();({input:vInput,upload:vUp,rekap:vRek,laporan:vRep,paralel:vPar,guru:vGuru,akun:vAkun})[tab]()}
+ v=$('#v');pageCss();({input:vInput,upload:vUp,rekap:vRek,laporan:vRep,wali:vWali,paralel:vPar,guru:vGuru,akun:vAkun})[tab]()}
 const punya=c=>me.admin||me.mapel.includes(c)||(!!SENI[c]&&me.mapel.includes('seni'));
 const allowed=k=>MP.filter(m=>punya(m[0]=='seni'?seniOf(k):m[0]));
 const pilihan=()=>PIL.filter(m=>punya(m[0]));
@@ -325,7 +333,8 @@ function rep([k,i,nm]){const g=grade(k),r=R[i],w=wali(k);
  <div class=sg><div class=kp><span>Mengetahui,<br>Kepala Sekolah</span><img class=ttd src="${TTD}" alt=""><span><b>KASMIYANA SULISTIOWATI, S.Pd.Mat., M.Pd.</b><br>NIP 198503042009032009</span></div>
  <div><span>Orang Tua / Wali,</span><span>............................</span></div>
  <div><span>Majenang, ${esc(tgl)}<br>Wali Kelas,</span><span><b>${esc(w.n)||'............................'}</b><br>${w.p?'NIP '+esc(w.p):''}</span></div></div></div>`}
-function vRep(){v.innerHTML=`<div class="bar nop"><label>Kelas<select id=rk>${KLS.map(k=>`<option ${k==selK?'selected':''}>${k}</option>`).join('')}</select></label>
+function vRep(){if(!me||!me.admin){v.innerHTML='<p class=warn>Menu ini hanya dapat diakses oleh admin.</p>';return}
+ v.innerHTML=`<div class="bar nop"><label>Kelas<select id=rk>${KLS.map(k=>`<option ${k==selK?'selected':''}>${k}</option>`).join('')}</select></label>
  <label>Siswa<select id=rsw></select></label><label>Tanggal<input id=tg value="${esc(tgl)}"></label><label>Wali kelas<input id=wn></label><label>NIP wali<input id=wp></label>${me.admin?'<button id=rxl>⬇ Unduh Excel (kelas ini)</button><button id=rxa>⬇ Unduh Excel (semua kelas)</button><button id=rpr>🖨 Cetak / PDF</button>':''}</div>
  <p class="hint nop">${me.admin?'Klik Cetak / PDF lalu pilih Simpan sebagai PDF, atau Unduh Excel untuk rekap nilai.':'Laporan ini hanya untuk dilihat; pencetakan dan pengunduhan dilakukan oleh admin.'} Satu lembar F4 landscape (215 × 330 mm) berisi 2 siswa; pada dialog cetak pilih ukuran kertas F4 atau Legal. Peringkat muncul setelah 11 mapel siswa terisi semua.</p><p id=rxm class='er nop'></p><div id=rb></div>`;sw();rr()}
 function sw(){$('#rsw').innerHTML='<option value="">Semua siswa</option>'+S.filter(s=>s[0]==selK).map(s=>`<option value=${s[1]}>${esc(s[2])}</option>`).join('');const w=wali(selK);$('#wn').value=w.n;$('#wp').value=w.p}
@@ -510,10 +519,11 @@ const rost=()=>{const gm=Object.fromEntries(G.map(g=>[g.id,g])),ids=new Set(ROS.
  G.forEach(g=>{if(!ids.has(g.id)&&!g.removed)L.push({id:g.id,nama:g.nama||g.id,g})});return L};
 const mpBox=c=>`<div class=mp>${PIL.map(m=>`<label><input type=checkbox value=${m[0]} ${c.includes(m[0])?'checked':''}> ${esc(m[1])}</label>`).join('')}</div>`;
 const mpExp=g=>((g&&g.mapel)||[]).flatMap(x=>x=='seni'?Object.keys(SENI):[x]);
-function vGuru(){
- v.innerHTML=`<div class=tw><table class=gt><colgroup><col style="width:26%"><col style="width:20%"><col style="width:13%"><col><col style="width:150px"></colgroup><thead><tr><th>Nama</th><th>Kode akses (NIP)</th><th>Status</th><th>Mapel</th><th></th></tr></thead><tbody>${rost().map(({id,nama,g})=>{const st=g&&g.h?(g.first?'<span class="bdg w">Password awal</span>':'<span class="bdg a">Aktif</span>'):'<span class="bdg n">Belum login</span>';
-  if(id==EG)return `<tr><td><input id=en value="${esc(nama)}" style="width:100%"></td><td><input id=ek value="${esc(id)}" style="width:100%" ${id==ADMIN_ID?'disabled':''}><p class=hint>${id==ADMIN_ID?'NIP admin tidak dapat diubah.':'Jika NIP diubah, password direset ke '+DEF+'.'}</p></td><td>${st}</td><td><div id=emp>${mpBox(mpExp(g))}</div></td><td><button data-sv=1 class=pri>Simpan</button> <button data-cx=1>Batal</button><p id=gem class=er></p></td></tr>`;
-  return `<tr><td>${esc(nama)}</td><td>${esc(id)}</td><td>${st}</td><td>${mpExp(g).map(x=>esc(mnm(x))).join(', ')}</td><td><button data-ed="${esc(id)}">Edit</button>${g&&g.h?` <button data-rs="${esc(id)}">Reset password</button>`:''}</td></tr>`}).join('')}</tbody></table></div>
+const pwTx=g=>g&&g.h&&!g.first?'<span class=m>Sudah diganti guru (tersimpan terenkripsi, tidak dapat dilihat). Gunakan Reset.</span>':'<b>'+DEF+'</b>';
+function vGuru(){if(!me||!me.admin)return;
+ v.innerHTML=`<div class=tw><table class=gt><colgroup><col style="width:21%"><col style="width:17%"><col style="width:11%"><col style="width:17%"><col><col style="width:150px"></colgroup><thead><tr><th>Nama</th><th>Kode akses (NIP)</th><th>Status</th><th>Password</th><th>Mapel</th><th></th></tr></thead><tbody>${rost().map(({id,nama,g})=>{const st=g&&g.h?(g.first?'<span class="bdg w">Password awal</span>':'<span class="bdg a">Aktif</span>'):'<span class="bdg n">Belum login</span>';
+  if(id==EG)return `<tr><td><input id=en value="${esc(nama)}" style="width:100%"></td><td><input id=ek value="${esc(id)}" style="width:100%" ${id==ADMIN_ID?'disabled':''}><p class=hint>${id==ADMIN_ID?'NIP admin tidak dapat diubah.':'Jika NIP diubah, password direset ke '+DEF+'.'}</p></td><td>${st}</td><td>${pwTx(g)}</td><td><div id=emp>${mpBox(mpExp(g))}</div></td><td><button data-sv=1 class=pri>Simpan</button> <button data-cx=1>Batal</button><p id=gem class=er></p></td></tr>`;
+  return `<tr><td>${esc(nama)}</td><td>${esc(id)}</td><td>${st}</td><td>${pwTx(g)}</td><td>${mpExp(g).map(x=>esc(mnm(x))).join(', ')}</td><td><button data-ed="${esc(id)}">Edit</button>${g&&g.h?` <button data-rs="${esc(id)}">Reset password</button>`:''}</td></tr>`}).join('')}</tbody></table></div>
  <div class=step id=agf style="margin-top:12px"><b>Tambah guru</b>
  <div class=bar style="margin-top:8px"><label>Nama (beserta gelar)<input id=an style="min-width:260px"></label><label>NIP / kode akses<input id=ak style="min-width:220px"></label></div>
  <p class=m style="margin:0 0 6px">Guru tanpa NIP: pakai nama tanpa gelar dan tanpa spasi, huruf kecil (contoh: Erna Wati → ernawati). Password awal ${DEF}.</p>
@@ -539,7 +549,32 @@ app.addEventListener('click',e=>{const t=e.target;if(!me||!me.admin)return;
 app.addEventListener('click',async e=>{const t=e.target;if(t.id=='cp')chPw();else if(t.id=='ups')doUp();else if(t.id=='sm')svMapel();
  else if(t.dataset.rs){if(!t.dataset.sure){t.dataset.sure=1;t.textContent='Yakin reset?';return}
   try{await db.doc('guru/'+t.dataset.rs).update({h:await sha(t.dataset.rs+':'+DEF),first:true});t.textContent='Sudah direset'}catch(x){t.textContent='Gagal'}}});
-const refresh=()=>{if(!me)return;if(tab=='input')fill();else if(tab=='laporan')rr();else if(tab=='rekap')qr();else if(tab=='paralel')pr()};
+const refresh=()=>{if(!me)return;if(tab=='input')fill();else if(tab=='laporan')rr();else if(tab=='rekap')qr();else if(tab=='paralel')pr();else if(tab=='wali')rw()};
+
+/* ---------- menu wali kelas: peringkat 10 besar (hanya untuk wali kelas yang bersangkutan) ---------- */
+let WK=null;
+/* admin dapat melihat semua kelas; guru lain hanya kelas yang diampunya sebagai wali kelas (dicocokkan lewat NIP, atau nama tanpa gelar bila tanpa NIP) */
+const myKelas=()=>{if(!me)return[];if(me.admin)return KLS;const nm=norm(String(me.nama||'').split(',')[0]);
+ return KLS.filter(k=>{const w=wali(k);if(!w.n&&!w.p)return false;
+  if(w.p)return norm(w.p)==me.id;
+  const n=norm(String(w.n).split(',')[0]);return n==me.id||n==nm})};
+function vWali(){const ks=myKelas();
+ if(!ks.length){v.innerHTML='<p class=warn>Menu ini hanya dapat diakses oleh wali kelas yang bersangkutan dan admin.</p>';return}
+ if(!ks.includes(WK))WK=ks[0];
+ v.innerHTML=`<div class=bar>${ks.length>1?`<label>Kelas<select id=wk>${ks.map(k=>`<option ${k==WK?'selected':''}>${k}</option>`).join('')}</select></label>`:''}<span class=pill>🏆 Wali Kelas ${esc(WK)}</span></div><div id=wb></div>`;rw()}
+function rw(){const b=$('#wb');if(!b)return;
+ if(!myKelas().includes(WK)){vWali();return}   /* cek ulang hak akses setiap kali tampilan diperbarui */
+ calc();const L=S.filter(s=>s[0]==WK),done=L.filter(s=>R[s[1]].full),
+ top=done.filter(s=>R[s[1]].rk<=10).sort((a,b)=>R[a[1]].rk-R[b[1]].rk||a[2].localeCompare(b[2])),
+ w=wali(WK),pend=L.length-done.length,hd=MP.map(m=>shn(m,WK));
+ const rows=top.map(s=>{const r=R[s[1]],c=r.rk<=3?' class=t'+r.rk:'',ic=r.rk==1?'🥇 ':r.rk==2?'🥈 ':r.rk==3?'🥉 ':'';
+  return `<tr${c}><td class=rkc>${ic}${r.rk}</td><td>${esc(s[1])}</td><td class=nm title="${esc(s[2])}">${esc(s[2])}</td><td>${esc(s[3])}</td>${r.v.map(y=>`<td>${y==null?'–':y}</td>`).join('')}<td><b>${r.sum}</b></td><td>${f2(r.avg)}</td><td>${r.rp}</td></tr>`}).join('');
+ b.innerHTML=`<div class=ptt><h3>Peringkat 10 Besar Kelas ${esc(WK)}</h3><p>SMP Negeri 1 Majenang · Asesmen Sumatif Akhir Semester I · TA 2026/2027</p></div>
+ <div class=wkh><span>Wali kelas: <b>${esc(w.n)||'–'}</b></span><span>Jumlah siswa: <b>${L.length}</b></span><span>Nilai lengkap (${MP.length} mapel): <b>${done.length}</b></span></div>
+ ${pend?`<p class=warn style="margin:0 0 10px;font-size:13px">⚠ ${pend} siswa belum lengkap nilainya, sehingga belum diperingkat. Peringkat dapat berubah setelah semua nilai masuk.</p>`:''}
+ ${top.length?`<div class="tw rkg"><table class="gt rkt wk"><colgroup><col style="width:78px"><col style="width:72px"><col style="width:240px"><col style="width:40px">${MP.map(()=>'<col>').join('')}<col style="width:68px"><col style="width:82px"><col style="width:78px"></colgroup><thead><tr><th>Peringkat Kelas</th><th>No. Induk</th><th>Nama</th><th>L/P</th>${hd.map(h=>`<th>${esc(h)}</th>`).join('')}<th>Jumlah</th><th>Rata-rata</th><th>Peringkat Paralel</th></tr></thead><tbody>${rows}</tbody></table></div>`
+ :'<div class=step>Belum ada siswa dengan nilai lengkap di kelas ini, jadi peringkat belum dapat dihitung.</div>'}
+ <p class=hint>Peringkat dihitung dari jumlah nilai ${MP.length} mapel di dalam kelas ${esc(WK)}. Nilai sama berbagi peringkat yang sama (jika ada, daftar bisa lebih dari 10 siswa). Halaman ini hanya dapat dilihat oleh wali kelas ${esc(WK)} dan admin.</p>`}
 
 /* ---------- event ---------- */
 app.addEventListener('click',e=>{const t=e.target;
@@ -552,7 +587,7 @@ app.addEventListener('click',e=>{const t=e.target;
 app.addEventListener('change',e=>{const t=e.target;
  if(t.id=='k'){selK=t.value;vInput()}else if(t.id=='m'){selM=t.value;fill()}
  else if(t.dataset.i){const x=t.value.trim().replace(',','.');if(x!==''&&!(isFinite(+x)&&+x>=0&&rnd(x)<=100)){t.className='bad';return}const y=x===''?'':rnd(x);t.value=y;save(selK,t.dataset.i,selM,y,t)}
-  else if(t.id=='rk'){selK=t.value;sw();rr()}else if(t.id=='rsw')rr();
+  else if(t.id=='wk'){WK=t.value;vWali()}else if(t.id=='rk'){selK=t.value;sw();rr()}else if(t.id=='rsw')rr();
  else if(t.id=='tg'){tgl=t.value;rr()}
  else if(t.id=='wn'||t.id=='wp'){const o={n:$('#wn').value,p:$('#wp').value};W[selK]=o;db.doc('wali/'+selK).set(o).catch(()=>{});rr()}});
 app.addEventListener('keydown',e=>{if(e.key=='Enter'){if(e.target.id=='lp')doGo();else if(e.target.dataset.i){e.preventDefault();const a=[...v.querySelectorAll('input[data-i]')],n=a[a.indexOf(e.target)+1];n?n.focus():e.target.blur()}}});
@@ -616,7 +651,7 @@ const tmo=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error(
  if(!db){try{db=await tmo(Promise.resolve(window.claude?.use('db')),4000)}catch(e){db=null}}
  if(!db){db=localDB();const n=document.createElement('p');n.className='m nop';n.style.cssText='text-align:center;margin:6px;color:var(--er)';n.textContent='Firebase belum diisi: data hanya disimpan di perangkat ini.';document.body.prepend(n)}
  db.collection('nilai').onSnapshot(s=>{s.docs.forEach(d=>N[d.id]=rndAll(d.data()||{}));refresh()},()=>{});
- db.collection('wali').onSnapshot(s=>{s.docs.forEach(d=>W[d.id]=d.data());if(me&&tab=='laporan')rr()},()=>{});
+ db.collection('wali').onSnapshot(s=>{s.docs.forEach(d=>W[d.id]=d.data());if(me&&tab=='laporan')rr();if(me&&!me.first){if(!!myKelas().length!=!!document.querySelector('[data-t=wali]'))shell();else if(tab=='wali')rw()}},()=>{});
  db.collection('guru').onSnapshot(s=>{G=s.docs.map(d=>({id:d.id,...d.data()}));if(me&&tab=='guru'&&!EG&&!($('#an')&&$('#an').value)&&!($('#ak')&&$('#ak').value))vGuru()},()=>{});
  try{const l=JSON.parse(LS.get('gl')||'null');if(l){const d=await db.doc('guru/'+l.id).get();if(d.exists&&!d.data().removed&&d.data().h===l.h)return enter({id:l.id,nama:d.data().nama,mapel:d.data().mapel||[],first:!!d.data().first},l.h)}}catch(e){}
  vLogin()})();
