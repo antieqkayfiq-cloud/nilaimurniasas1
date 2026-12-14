@@ -155,6 +155,7 @@ const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:
 /* ---------- login ---------- */
 const ROS=[["Kasmiyana Sulistiowati, S.Pd.Mat., M.Pd.","198503042009032009","198503042009032009"],["Drs. Dargo, M.Pd.","196612071995121002","196612071995121002"],["Hj. Rahayu Pujiastuti,S.Pd","196704181991032006","196704181991032006"],["Hj. Sri Suprihatin, S.Pd.","196708031993022002","196708031993022002"],["Hj. Marni Minhartati, S.Pd.","196802251993022002","196802251993022002"],["Eem, S.Pd.","197311251997022001","197311251997022001"],["H. Irawan, S.Pd.","197006151998021002","197006151998021002"],["Yetty Martini Setiawati, S.Pd.","196711251998022005","196711251998022005"],["Bagyo Susilo, S.Pd.","197109171998021002","197109171998021002"],["Amir Mahmud, S.Pd, M.Pd.","197101072008011004","197101072008011004"],["Badrudin Latif, S.Ag, M.Pd.","197103122005011001","197103122005011001"],["Dhina Indriasari, S.Pd.","197104282008012002","197104282008012002"],["Anton Hartanto, S.Pd.","197803262006041008","197803262006041008"],["Endang Pujiastuti, M.Pd.","197412202007012012","197412202007012012"],["Dedeh Widianingsih. S.Pd.","197507042007012010","197507042007012010"],["Eko Budi Prasetyo, S.Si.","197906142006041006","197906142006041006"],["Rumiyati, S.Pd","197106122008012011","197106122008012011"],["Mulyanto, S.Kom.","198003052009031004","198003052009031004"],["Agun Priyantono, S.Pd.","196804142008011014","196804142008011014"],["Maulida R. Millah, S.Pd","199602022020122015","199602022020122015"],["Yosef Ariyawan, S.Pd.","198609242022211003","198609242022211003"],["Nani Handayani, S.Pd.Ek.","197808082022212012","197808082022212012"],["Kartini, S.Pd.","198906042022212010","198906042022212010"],["Yesi Nur Aini, S.Pd.","199112052022212007","199112052022212007"],["Diah Tri Sulistiowati, S.Pd.","198109042022212013","198109042022212013"],["Angga Anugrah, S.Pd.","199611082022211003","199611082022211003"],["Anis Suryani, S.Pd.","197703252023212003","197703252023212003"],["Julius Sudarjatna, S.S.","197007232023211001","197007232023211001"],["Safitri Rochaeni, S.Pd. I.","198005052023212006","198005052023212006"],["Riesa Memolita P., S.Pd.Ing.","198503312024212007","198503312024212007"],["Deni Saela Zulfikar, S.Pd.","199407222025211027","199407222025211027"],["Labora Uli Simbolon, S.Th.","198409172025212023","198409172025212023"],["Nafi'ah Indri Atmoko, S.Pd.","nafiahindriatmoko",""],["Bangkit Ginarsih, S.Pd.","bangkitginarsih",""],["Olga Asti Widyasari, S.Pd.","olgaastiwidyasari",""],["Dwi Pangesti Rahayu, S.Pd.","dwipangestirahayu",""],["Erna Wati, S.Pd.","ernawati",""],["Rasyid Ridla Nugraha, S.Pd.","rasyidridlanugraha",""],["Murtiningsih, S.Pd","197109221998022005","197109221998022005"],["Tri Haryati,S.Pd","199205272022212018","199205272022212018"],["Gina Lien Diana,S.Pd","199503202022212019","199503202022212019"],["Siti Aisah,S.Pd","199501232025212043","199501232025212043"]],DEF='123456';
 const norm=x=>{x=x.replace(/\s+/g,'');return /^\d+$/.test(x)?x:x.toLowerCase().replace(/[^a-z0-9]/g,'')};
+const rnd=x=>Math.round(+x),rndAll=o=>{const r={};for(const f in o){const y=o[f];r[f]=y==null||y===''||isNaN(+y)?y:rnd(y)}return r};
 const msg=(el,t,ok)=>{el.textContent=t;el.style.color=ok?'var(--ok)':''};
 function vLogin(m=''){me=null;app.innerHTML=`<div class=card><h2>📝 Nilai Murni ASAS I</h2><p class=m>SMP Negeri 1 Majenang · TA 2026/2027</p>
 <input id=ln placeholder="Kode akses (NIP)" autocomplete=off><input id=lp type=password placeholder="Password">
@@ -189,8 +190,8 @@ function vInput(){const kl=KLS.filter(k=>allowed(k).length);if(kl.length&&!kl.in
  if(!mp.length){v.innerHTML='<p>Anda belum memilih mata pelajaran. Hubungi admin.</p>';return}
  if(!mp.some(m=>m[0]==selM))selM=mp[0][0];
  v.innerHTML=`<div class="bar sk"><label>Kelas<select id=k>${kl.map(k=>`<option ${k==selK?'selected':''}>${k}</option>`).join('')}</select></label>
- <label>Mata pelajaran<select id=m>${mp.map(m=>`<option value=${m[0]} ${m[0]==selM?'selected':''}>${esc(lbl(m,selK))}</option>`).join('')}</select></label><button id=dnl title="Unduh nilai kelas ini">⬇ Unduh Nilai</button><button id=dna title="Unduh nilai semua kelas (mapel ini)">⬇ Semua Kelas</button><span id=pg class=pill></span></div><p id=dnm class=er></p>
- <div class="tw sc ni2"><table class="gt ni"><colgroup><col style="width:48px"><col><col style="width:110px"></colgroup><thead><tr><th>No</th><th>Nama</th><th>Nilai (0–100)</th></tr></thead><tbody>${S.filter(s=>s[0]==selK).map((s,n)=>`<tr><td class=c>${n+1}</td><td class=nm title="${esc(s[2])}">${esc(s[2])}</td><td><input type=number min=0 max=100 step=any inputmode=decimal enterkeyhint=next autocomplete=off data-i=${s[1]}></td></tr>`).join('')}</tbody></table></div>`;fill()}
+ <label>Mata pelajaran<select id=m>${mp.map(m=>`<option value=${m[0]} ${m[0]==selM?'selected':''}>${esc(lbl(m,selK))}</option>`).join('')}</select></label><button id=dnl title="Unduh nilai kelas ini">⬇ Unduh Nilai</button><button id=dna title="Unduh nilai semua kelas (mapel ini)">⬇ Semua Kelas</button><button id=pst title="Tempel kolom nilai dari Excel">📋 Tempel dari Excel</button><span id=pg class=pill></span></div><p id=dnm class=er></p>
+ <div class="tw sc ni2"><table class="gt ni"><colgroup><col style="width:48px"><col><col style="width:110px"></colgroup><thead><tr><th>No</th><th>Nama</th><th>Nilai (0–100)</th></tr></thead><tbody>${S.filter(s=>s[0]==selK).map((s,n)=>`<tr><td class=c>${n+1}</td><td class=nm title="${esc(s[2])}">${esc(s[2])}</td><td><input type=number min=0 max=100 step=any inputmode=decimal enterkeyhint=next autocomplete=off data-i=${s[1]}></td></tr>`).join('')}</tbody></table></div><p class=hint>Nilai otomatis dibulatkan menjadi bilangan bulat (koma 50 ke atas naik 1, di bawah 50 tetap, maksimal 100). Salin kolom nilai dari Excel, klik kotak nilai siswa pertama yang ingin diisi, lalu tempel (Ctrl+V). Nilai terisi berurutan ke bawah sesuai urutan siswa. Jika yang disalin beberapa kolom, kolom paling kanan dipakai sebagai nilai; sel kosong dilewati.</p>`;fill()}
 function setBh(){const sk=$('.bar.sk');if(sk)document.documentElement.style.setProperty('--bh',sk.offsetHeight+'px')}
 window.addEventListener('resize',setBh);
 function fill(){const ins=[...v.querySelectorAll('input[data-i]')];let c=0;
@@ -257,7 +258,7 @@ function parseSheet(rows,sheetName,selk,selm){
   const raw=String(r[nc]??'').trim().replace(',','.');
   if(!ids.has(id)){res.errs.push(`Baris ${hi+n+2}: No. Induk ${id} tidak ada di kelas ${res.k}`);return}
   if(raw===''){res.empty++;return}
-  const x=+raw;if(!isFinite(x)||x<0||x>100){res.errs.push(`Baris ${hi+n+2}: nilai "${raw}" tidak valid (0–100)`);return}
+  const x0=+raw,x=rnd(x0);if(!isFinite(x0)||x0<0||x>100){res.errs.push(`Baris ${hi+n+2}: nilai "${raw}" tidak valid (0–100)`);return}
   res.items.push({i:id,x})});
  return res}
 async function readFile(file){const selk=$('#uk').value,selm=$('#um').value,out=[];
@@ -283,7 +284,7 @@ const optK=c=>'<option value="*">Semua kelas</option>'+klsFor(c).map(k=>`<option
 function vUp(){const mp=pilihan();
  if(!mp.length){v.innerHTML='<p>Anda belum memilih mata pelajaran. Hubungi admin.</p>';return}
  const sel=selM=='seni'?seniOf(selK):selM,um=mp.some(m=>m[0]==sel)?sel:mp[0][0];UP=null;
- v.innerHTML=`<div class=step><b>Cara upload nilai murni</b><ol><li>Pilih kelas dan mata pelajaran, lalu klik <b>Unduh Template</b> (daftar siswa sudah terisi).</li><li>Isi kolom <b>Nilai</b> (0–100, boleh desimal) di Excel. Jangan ubah kolom No. Induk, kode mapel, dan kelas.</li><li>Unggah file di bawah, periksa pratinjau, lalu klik <b>Simpan ke database</b>.</li></ol><p class=m style="margin-top:6px">Pilih "Semua kelas" untuk satu file berisi satu sheet per kelas. Format: .xlsx / .xls / .csv.</p></div>
+ v.innerHTML=`<div class=step><b>Cara upload nilai murni</b><ol><li>Pilih kelas dan mata pelajaran, lalu klik <b>Unduh Template</b> (daftar siswa sudah terisi).</li><li>Isi kolom <b>Nilai</b> (0–100; desimal otomatis dibulatkan: 50 ke atas naik, di bawah 50 tetap) di Excel. Jangan ubah kolom No. Induk, kode mapel, dan kelas.</li><li>Unggah file di bawah, periksa pratinjau, lalu klik <b>Simpan ke database</b>.</li></ol><p class=m style="margin-top:6px">Pilih "Semua kelas" untuk satu file berisi satu sheet per kelas. Format: .xlsx / .xls / .csv.</p></div>
  <div class=bar><label>Kelas<select id=uk>${optK(um)}</select></label>
  <label>Mata pelajaran<select id=um>${mp.map(m=>`<option value=${m[0]} ${m[0]==um?'selected':''}>${esc(m[1])}</option>`).join('')}</select></label>
  <button id=utp>⬇ Unduh Template</button><button id=udn>⬇ Unduh Nilai Tersimpan</button></div><p id=udm class=er></p>
@@ -394,9 +395,9 @@ function pr(){const b=$('#pb');if(!b)return;if(!me.admin){b.innerHTML='';return}
  ${D.kc.map(c=>`<tr><td class=c>${c.k}</td><td class=c>${c.n}</td>${c.pm.map(x=>`<td class=c>${f2(x)}</td>`).join('')}<td class=c><b>${f2(c.avg)}</b></td></tr>`).join('')}
  <tr class=avg><td class=c>Paralel ${g}</td><td class=c>${D.L.length}</td>${D.paT.map(x=>`<td class=c>${typeof x=='string'?x:f2(x)}</td>`).join('')}<td class=c>${f2(D.paAvg)}</td></tr></tbody></table></div>
  <h4 style="margin:16px 0 6px">Peringkat paralel</h4>
- <div class="tw sc"><table class="gt pt"><colgroup><col style="width:64px"><col style="width:56px"><col style="width:80px"><col style="width:230px"><col style="width:44px">${MP.map(()=>'<col>').join('')}<col style="width:70px"><col style="width:84px"></colgroup><thead><tr><th>Peringkat</th><th>Kelas</th><th>No. Induk</th><th>Nama</th><th>L/P</th>${H}<th>Jumlah</th><th>Rata-rata</th></tr></thead><tbody>
- ${D.L.map(x=>`<tr><td class=c>${x.r.rp}</td><td class=c>${x.k}</td><td class=c>${x.i}</td><td class=nm title="${esc(x.nm)}">${esc(x.nm)}</td><td class=c>${x.jk}</td>${x.r.v.map(y=>`<td class=c>${y==null?'–':y}</td>`).join('')}<td class=c>${x.r.n?x.r.sum:'–'}</td><td class=c><b>${f2(x.r.avg)}</b></td></tr>`).join('')}</tbody></table></div>
- <p class=hint>Peringkat dihitung dari jumlah nilai 11 mapel; siswa yang belum lengkap diberi tanda "-" dan ditempatkan di bagian bawah. Nilai sama berbagi peringkat yang sama.</p>`}
+ <div class="tw sc"><table class="gt pt"><colgroup><col style="width:78px"><col style="width:74px"><col style="width:56px"><col style="width:80px"><col style="width:230px"><col style="width:44px">${MP.map(()=>'<col>').join('')}<col style="width:70px"><col style="width:84px"></colgroup><thead><tr><th>Peringkat Paralel</th><th>Peringkat Kelas</th><th>Kelas</th><th>No. Induk</th><th>Nama</th><th>L/P</th>${H}<th>Jumlah</th><th>Rata-rata</th></tr></thead><tbody>
+ ${D.L.map(x=>`<tr><td class=c><b>${x.r.rp}</b></td><td class=c>${x.r.rk}</td><td class=c>${x.k}</td><td class=c>${x.i}</td><td class=nm title="${esc(x.nm)}">${esc(x.nm)}</td><td class=c>${x.jk}</td>${x.r.v.map(y=>`<td class=c>${y==null?'–':y}</td>`).join('')}<td class=c>${x.r.n?x.r.sum:'–'}</td><td class=c><b>${f2(x.r.avg)}</b></td></tr>`).join('')}</tbody></table></div>
+ <p class=hint>Peringkat Paralel dihitung se-tingkat, Peringkat Kelas dihitung di dalam kelas masing-masing, keduanya dari jumlah nilai 11 mapel; siswa yang belum lengkap diberi tanda "-" dan ditempatkan di bagian bawah. Nilai sama berbagi peringkat yang sama.</p>`}
 function vPar(){if(!me.admin){v.innerHTML='<p class=warn>Menu ini hanya dapat diakses oleh admin.</p>';return}
  v.innerHTML=`<div class="bar nop"><label>Tingkat<select id=ptg>${[7,8,9].map(g=>`<option value=${g} ${g==PT?'selected':''}>Kelas ${g}</option>`).join('')}</select></label>
  <label>Urutkan<select id=pso><option value=rank ${PS=='rank'?'selected':''}>Peringkat paralel</option><option value=kelas ${PS=='kelas'?'selected':''}>Kelas &amp; nama</option><option value=nama ${PS=='nama'?'selected':''}>Nama (A–Z)</option></select></label>
@@ -412,12 +413,12 @@ function stylePar(ws,nc,nr,nameCol,lastRows,decCols){
   for(let c=0;c<nc;c++)set(r,c,{border:BA,alignment:c==nameCol?lft:ctr,...(last?{font:{bold:true},fill:fill('E3EAF3')}:(r%2?{}:{fill:fill('F6F8FB')}))},decCols.includes(c))}
  ws['!rows']=[{hpt:26},{hpt:18},{hpt:30},...Array.from({length:nr-1},()=>({hpt:18}))]}
 function dlPar(){if(!me.admin)return;const g=PT,D=parData(g),hd=MP.map(m=>shn(m,g));
- const A=[['No','Peringkat','Kelas','No. Induk','Nama','L/P',...hd,'Jumlah','Rata-rata'],...D.L.map((x,n)=>[n+1,x.r.rp,x.k,x.i,x.nm,x.jk,...x.r.v.map(y=>y==null?'':y),x.r.n?x.r.sum:'',x.r.avg==null?'':+x.r.avg.toFixed(2)])];
+ const A=[['No','Peringkat Paralel','Peringkat Kelas','Kelas','No. Induk','Nama','L/P',...hd,'Jumlah','Rata-rata'],...D.L.map((x,n)=>[n+1,x.r.rp,x.r.rk,x.k,x.i,x.nm,x.jk,...x.r.v.map(y=>y==null?'':y),x.r.n?x.r.sum:'',x.r.avg==null?'':+x.r.avg.toFixed(2)])];
  const B=[['Kelas','Siswa',...hd,'Rata-rata'],...D.kc.map(c=>[c.k,c.n,...c.pm.map(x=>x==null?'':+x.toFixed(2)),c.avg==null?'':+c.avg.toFixed(2)]),['Paralel '+g,D.L.length,...D.paT.map(x=>x==null?'':typeof x=='string'?x:+x.toFixed(2)),D.paAvg==null?'':+D.paAvg.toFixed(2)]];
  if(hasX()){const wb=XLSX.utils.book_new(),T=[['LAPORAN NILAI PARALEL KELAS '+g+' – ASAS I'],['SMP Negeri 1 Majenang · Tahun Ajaran 2026/2027']],
   w1=XLSX.utils.aoa_to_sheet([...T,...A]),w2=XLSX.utils.aoa_to_sheet([...T,...B]);
-  w1['!cols']=[{wch:5},{wch:10},{wch:7},{wch:11},{wch:38},{wch:5},...hd.map(()=>({wch:13})),{wch:9},{wch:10}];w2['!cols']=[{wch:12},{wch:7},...hd.map(()=>({wch:13})),{wch:10}];
-  stylePar(w1,A[0].length,A.length,4,0,[A[0].length-1]);
+  w1['!cols']=[{wch:5},{wch:11},{wch:11},{wch:7},{wch:11},{wch:38},{wch:5},...hd.map(()=>({wch:13})),{wch:9},{wch:10}];w2['!cols']=[{wch:12},{wch:7},...hd.map(()=>({wch:13})),{wch:10}];
+  stylePar(w1,A[0].length,A.length,5,0,[A[0].length-1]);
   stylePar(w2,B[0].length,B.length,-1,1,B[0].map((_,c)=>c).filter(c=>c>=2));
   XLSX.utils.book_append_sheet(wb,w1,'Peringkat Paralel '+g);XLSX.utils.book_append_sheet(wb,w2,'Rata-rata Kelas');XLSX.writeFile(wb,`Laporan_Paralel_Kelas_${g}.xlsx`)}
  else{const q=x=>/[;"\n]/.test(x)?'"'+String(x).replace(/"/g,'""')+'"':x;dl(new Blob(['﻿'+A.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv'}),`Laporan_Paralel_Kelas_${g}.csv`)}}
@@ -550,11 +551,41 @@ app.addEventListener('click',e=>{const t=e.target;
 });
 app.addEventListener('change',e=>{const t=e.target;
  if(t.id=='k'){selK=t.value;vInput()}else if(t.id=='m'){selM=t.value;fill()}
- else if(t.dataset.i){const x=t.value.trim();if(x!==''&&!(+x>=0&&+x<=100)){t.className='bad';return}save(selK,t.dataset.i,selM,x===''?'':+x,t)}
+ else if(t.dataset.i){const x=t.value.trim().replace(',','.');if(x!==''&&!(isFinite(+x)&&+x>=0&&rnd(x)<=100)){t.className='bad';return}const y=x===''?'':rnd(x);t.value=y;save(selK,t.dataset.i,selM,y,t)}
   else if(t.id=='rk'){selK=t.value;sw();rr()}else if(t.id=='rsw')rr();
  else if(t.id=='tg'){tgl=t.value;rr()}
  else if(t.id=='wn'||t.id=='wp'){const o={n:$('#wn').value,p:$('#wp').value};W[selK]=o;db.doc('wali/'+selK).set(o).catch(()=>{});rr()}});
 app.addEventListener('keydown',e=>{if(e.key=='Enter'){if(e.target.id=='lp')doGo();else if(e.target.dataset.i){e.preventDefault();const a=[...v.querySelectorAll('input[data-i]')],n=a[a.indexOf(e.target)+1];n?n.focus():e.target.blur()}}});
+/* ---------- tempel nilai dari Excel ---------- */
+let LF=null;
+async function pasteGrid(txt,start){const el=$('#dnm');if(!el)return;
+ const a=[...v.querySelectorAll('input[data-i]')];if(!a.length)return;
+ const idx=Math.max(0,a.indexOf(start)),rows=txt.replace(/\r/g,'').split('\n');
+ while(rows.length&&rows[rows.length-1].trim()==='')rows.pop();
+ const k=selK,m=selM,o={},ins=[],bad=[];let over=0;
+ for(let j=0;j<rows.length;j++){const t=a[idx+j];if(!t){over=rows.slice(j).filter(r=>r.trim()!=='').length;break}
+  const c=rows[j].split('\t'),raw=c[c.length-1].trim().replace(/\s/g,'').replace(',','.');
+  if(raw==='')continue;
+  const n0=+raw,n=rnd(n0);if(!isFinite(n0)||n0<0||n>100){t.className='bad';bad.push(idx+j+1);continue}
+  const f=t.dataset.i+'_'+m;o[f]=n;ins.push(t)}
+ if(!ins.length){msg(el,bad.length?'Tidak ada nilai valid. Baris tidak valid (harus angka 0–100): no. '+bad.slice(0,8).join(', ')+'.':'Tidak ada angka yang ditempel.');return}
+ ins.forEach(t=>{(N[k]??={})[t.dataset.i+'_'+m]=o[t.dataset.i+'_'+m]});
+ msg(el,'Menyimpan '+ins.length+' nilai…',1);
+ try{const r=db.doc('nilai/'+k);try{await r.update(o)}catch(e){await r.set(o)}
+  ins.forEach(t=>t.className='ok');
+  let tx=ins.length+' nilai berhasil ditempel dan disimpan.';
+  if(bad.length)tx+=' Dilewati (bukan angka 0–100): no. '+bad.slice(0,8).join(', ')+(bad.length>8?'…':'')+'.';
+  if(over)tx+=' '+over+' baris di luar daftar siswa diabaikan.';
+  msg(el,tx,!bad.length&&!over)}
+ catch(e){ins.forEach(t=>t.className='bad');msg(el,'Gagal menyimpan nilai. Periksa koneksi lalu coba lagi.')}
+ fill()}
+app.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.i)LF=e.target});
+app.addEventListener('paste',e=>{const t=e.target;if(!t.dataset||!t.dataset.i)return;
+ const x=(e.clipboardData||window.clipboardData).getData('text');if(!x||!x.trim())return;e.preventDefault();pasteGrid(x,t)});
+app.addEventListener('click',async e=>{if(e.target.id!='pst')return;const el=$('#dnm');
+ try{const x=await navigator.clipboard.readText();if(!x.trim()){msg(el,'Clipboard kosong. Salin kolom nilai dari Excel dulu.');return}
+  pasteGrid(x,LF&&LF.isConnected?LF:v.querySelector('input[data-i]'))}
+ catch(err){msg(el,'Browser tidak mengizinkan membaca clipboard. Klik kotak nilai pertama lalu tempel (Ctrl+V atau tekan lama → Tempel).')}});
 
 app.addEventListener('focusin',e=>{const t=e.target;if(t.dataset&&t.dataset.i){try{t.select()}catch(x){}setTimeout(()=>{try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}},250)}});
 /* ---------- Firebase ---------- */
@@ -584,7 +615,7 @@ const tmo=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error(
 (async()=>{try{db=fsDB();useFS=!!db}catch(e){db=null}
  if(!db){try{db=await tmo(Promise.resolve(window.claude?.use('db')),4000)}catch(e){db=null}}
  if(!db){db=localDB();const n=document.createElement('p');n.className='m nop';n.style.cssText='text-align:center;margin:6px;color:var(--er)';n.textContent='Firebase belum diisi: data hanya disimpan di perangkat ini.';document.body.prepend(n)}
- db.collection('nilai').onSnapshot(s=>{s.docs.forEach(d=>N[d.id]=d.data()||{});refresh()},()=>{});
+ db.collection('nilai').onSnapshot(s=>{s.docs.forEach(d=>N[d.id]=rndAll(d.data()||{}));refresh()},()=>{});
  db.collection('wali').onSnapshot(s=>{s.docs.forEach(d=>W[d.id]=d.data());if(me&&tab=='laporan')rr()},()=>{});
  db.collection('guru').onSnapshot(s=>{G=s.docs.map(d=>({id:d.id,...d.data()}));if(me&&tab=='guru'&&!EG&&!($('#an')&&$('#an').value)&&!($('#ak')&&$('#ak').value))vGuru()},()=>{});
  try{const l=JSON.parse(LS.get('gl')||'null');if(l){const d=await db.doc('guru/'+l.id).get();if(d.exists&&!d.data().removed&&d.data().h===l.h)return enter({id:l.id,nama:d.data().nama,mapel:d.data().mapel||[],first:!!d.data().first},l.h)}}catch(e){}
